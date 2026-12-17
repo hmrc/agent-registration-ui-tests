@@ -75,8 +75,9 @@ extends EntryPage:
   private val runResultsFileProcessingLink = By.linkText("Run results file processing")
   private val stateValue = By.xpath("//dt[normalize-space()='State']/following-sibling::dd[1]")
   private val chooseEntityFailuresLink = By.linkText("Choose entity failures")
+  private val failedFixableLink = By.linkText("failed-fixable")
   private val chooseIndividualFailuresLink = By.linkText("Choose individual failures")
-  private val approveApplicantLink = By.xpath(
+  private val approveEntityLink = By.xpath(
     "//div[@id='entity-minerva-simulator']//a[contains(@href, '/quick/approved') and normalize-space()='approve']"
   )
   private val chooseIndividualFailuresLinksByIndividual = By.xpath(
@@ -107,9 +108,15 @@ extends EntryPage:
 
   private val endPostExpiryGracePeriodNowButton = By.id("end-post-expiry-grace-period-now")
 
+  private val expireCorrectiveActionNowButton = By.id("expire-corrective-action-now")
+
   def clickRunExpirySchedulerLink(): Unit = clickAndWaitToReturn(runExpirySchedulerLink)
 
-  def clickExpireApplicationNow(): Unit = click(expireApplicationNowButton)
+  def clickExpireApplicationNowButton(): Unit = click(expireApplicationNowButton)
+
+  def clickExpireCorrectiveActionNowButton(): Unit = click(expireCorrectiveActionNowButton)
+
+  def clickEndPostExpiryGracePeriodNowButton(): Unit = click(endPostExpiryGracePeriodNowButton)
 
   def assertApplicationIsExpired(): Unit = eventually:
     getApplicationStateTag shouldBe "Expired"
@@ -152,6 +159,12 @@ extends EntryPage:
     resultsFileProcessingTimeout,
     resultsFileProcessingInterval
   )
+
+  def clickFailedFixableLinkForIndividualName(individualName: String): Unit = eventually {
+    val card = individualCardForName(individualName)
+    card.findElement(failedFixableLink).click()
+  }
+
   def getApplicationStateText: String = getText(stateValue).replaceAll("\\s+", " ").trim
 
   def getApplicationStateTag: String = getText(stateTag).replaceAll("\\s+", " ").trim
@@ -177,8 +190,8 @@ extends EntryPage:
     assertPageIsDisplayed()
     click(chooseIndividualFailuresLink)
 
-  def clickApproveApplicantLink(): Unit = eventually {
-    clickAndWaitToReturn(approveApplicantLink)
+  def clickApproveEntityLink(): Unit = eventually {
+    clickAndWaitToReturn(approveEntityLink)
   }
 
   def hasChooseIndividualFailuresLinksByIndividual: Boolean = findElementsBy(chooseIndividualFailuresLinksByIndividual).nonEmpty

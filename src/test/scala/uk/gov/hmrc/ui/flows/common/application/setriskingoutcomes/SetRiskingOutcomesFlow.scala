@@ -191,7 +191,7 @@ object SetRiskingOutcomesFlow:
   private def selectApplicantOutcome(applicantOutcomeSelection: ApplicantOutcomeSelection): Unit =
     applicantOutcomeSelection match
       case ApplicantApproved =>
-        ShowAgentApplicationPage.clickApproveApplicantLink()
+        ShowAgentApplicationPage.clickApproveEntityLink()
         ShowAgentApplicationPage.assertPageIsDisplayed()
 
       case ApplicantFailures(failureCodes) =>

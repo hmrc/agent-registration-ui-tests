@@ -20,13 +20,11 @@ import uk.gov.hmrc.ui.domain.BusinessType
 import uk.gov.hmrc.ui.domain.BusinessType.*
 import uk.gov.hmrc.ui.flows.common.application.FastForwardLinks
 import uk.gov.hmrc.ui.pages.agentregistration.common.application.businessdetails.IsYourAgentBusinessBasedInTheUKPage
-import uk.gov.hmrc.ui.pages.agentregistration.common.application.UnsubmittedApplicationDeletedPage
-import uk.gov.hmrc.ui.pages.agentregistration.common.application.UnsubmittedApplicationPage
+import uk.gov.hmrc.ui.pages.agentregistration.common.application.{AppealGuidancePage, ApplicationDeletedPage, ApplicationResultExpiredPage, DeleteApplicationPage, ProvideDetailsStartPage, ProvideDetailsStatusPage, UnsubmittedApplicationDeletedPage, UnsubmittedApplicationPage}
 import uk.gov.hmrc.ui.pages.agentregistration.common.application.fastforwardlinks.FastForwardLinksPage
 import uk.gov.hmrc.ui.pages.agentregistration.common.application.fastforwardlinks.ShowAgentApplicationPage
 import uk.gov.hmrc.ui.pages.agentregistration.common.application.partnerdetails.ProvideDetailsSignOutPage
 import uk.gov.hmrc.ui.pages.agentregistration.common.application.partnerdetails.SignInAndConfirmDetailsPage
-import uk.gov.hmrc.ui.pages.agentregistration.common.riskoutcomes.failuredetails.SignedOutPage
 import uk.gov.hmrc.ui.specs.BaseSpec
 
 class ApplicationExpirySpec
@@ -41,7 +39,7 @@ extends BaseSpec:
 
       FastForwardLinks.startJourneyDirect()
       FastForwardLinksPage.clickContactDetailsLink(GeneralPartnership)
-      ShowAgentApplicationPage.clickExpireApplicationNow()
+      ShowAgentApplicationPage.clickExpireApplicationNowButton()
       ShowAgentApplicationPage.clickRunExpirySchedulerLink()
       ShowAgentApplicationPage.assertApplicationIsExpired()
       ShowAgentApplicationPage.clickLogInAsApplicantLink()
@@ -65,7 +63,7 @@ extends BaseSpec:
 
       FastForwardLinks.startJourneyDirect()
       FastForwardLinksPage.clickMembersAndOtherRelevantIndividuals2Link(LLP)
-      ShowAgentApplicationPage.clickExpireApplicationNow()
+      ShowAgentApplicationPage.clickExpireApplicationNowButton()
       ShowAgentApplicationPage.clickRunExpirySchedulerLink()
       ShowAgentApplicationPage.assertApplicationIsExpired()
       ShowAgentApplicationPage.clickLoginAsIndividualLink()
@@ -78,3 +76,90 @@ extends BaseSpec:
       ProvideDetailsSignOutPage.assertPageIsDisplayed()
       ProvideDetailsSignOutPage.assertPageHeading()
       ProvideDetailsSignOutPage.assertSignInAgainLinkIsDisplayed()
+
+
+    Scenario("Applicant views and deletes their application after corrective actions expiry date", TagFullSuite):
+
+      FastForwardLinks.startJourneyDirect()
+      FastForwardLinksPage.clickDeclarationLink(LimitedCompany)
+      ShowAgentApplicationPage.clickRunRiskingLink()
+      ShowAgentApplicationPage.clickFailedFixableLinkForIndividualName("Steve Austin")
+      ShowAgentApplicationPage.clickFailedFixableLinkForIndividualName("Beverly Hills")
+      ShowAgentApplicationPage.clickApproveEntityLink()
+      ShowAgentApplicationPage.clickRunResultsFileProcessingLink()
+      ShowAgentApplicationPage.clickExpireCorrectiveActionNowButton()
+      //Missing step to run expiry scheduler for corrective action as this haven't been implemented yet
+      ShowAgentApplicationPage.assertApplicationIsExpired()
+      ShowAgentApplicationPage.clickLogInAsApplicantLink()
+      ShowAgentApplicationPage.clickGoToTaskListLink()
+
+      ApplicationResultExpiredPage.assertPageIsDisplayed()
+      ApplicationResultExpiredPage.assertPageHeading()
+      ApplicationResultExpiredPage.clickDeleteAndApplyAgain()
+
+      DeleteApplicationPage.assertPageIsDisplayed()
+      DeleteApplicationPage.assertPageHeading()
+      DeleteApplicationPage.selectYes()
+      DeleteApplicationPage.clickContinue()
+
+      ApplicationDeletedPage.assertPageIsDisplayed()
+      ApplicationDeletedPage.assertPageHeading()
+      ApplicationDeletedPage.clickStartNewApplicationLink()
+
+      IsYourAgentBusinessBasedInTheUKPage.assertPageIsDisplayed()
+
+    Scenario("Individual views their application after corrective actions expiry date", TagFullSuite):
+
+      FastForwardLinks.startJourneyDirect()
+      FastForwardLinksPage.clickDeclarationLink(LimitedCompany)
+      ShowAgentApplicationPage.clickRunRiskingLink()
+      ShowAgentApplicationPage.clickFailedFixableLinkForIndividualName("Steve Austin")
+      ShowAgentApplicationPage.clickFailedFixableLinkForIndividualName("Beverly Hills")
+      ShowAgentApplicationPage.clickApproveEntityLink()
+      ShowAgentApplicationPage.clickRunResultsFileProcessingLink()
+      ShowAgentApplicationPage.clickExpireCorrectiveActionNowButton()
+      //Missing step to run expiry scheduler for corrective action as this haven't been implemented yet
+      ShowAgentApplicationPage.assertApplicationIsExpired()
+
+      ShowAgentApplicationPage.clickLoginAsIndividualLink()
+      ShowAgentApplicationPage.clickProvideDetailsLink()
+
+      ProvideDetailsStartPage.assertPageIsDisplayed()
+      ProvideDetailsStartPage.assertPageHeading()
+      ProvideDetailsStartPage.clickFinishAndSignOut()
+
+      ProvideDetailsSignOutPage.assertPageIsDisplayed()
+
+    Scenario("Applicant selects to request a review or appeal the decision", TagFullSuite):
+
+      FastForwardLinks.startJourneyDirect()
+      FastForwardLinksPage.clickDeclarationLink(LimitedCompany)
+      ShowAgentApplicationPage.clickRunRiskingLink()
+      ShowAgentApplicationPage.clickFailedFixableLinkForIndividualName("Steve Austin")
+      ShowAgentApplicationPage.clickFailedFixableLinkForIndividualName("Beverly Hills")
+      ShowAgentApplicationPage.clickApproveEntityLink()
+      ShowAgentApplicationPage.clickRunResultsFileProcessingLink()
+      ShowAgentApplicationPage.clickExpireCorrectiveActionNowButton()
+      //Missing step to run expiry scheduler for corrective action as this haven't been implemented yet
+      ShowAgentApplicationPage.assertApplicationIsExpired()
+
+      ShowAgentApplicationPage.clickLogInAsApplicantLink()
+      ShowAgentApplicationPage.clickGoToTaskListLink()
+
+      ApplicationResultExpiredPage.assertPageIsDisplayed()
+      ApplicationResultExpiredPage.assertPageHeading()
+      ApplicationResultExpiredPage.clickReviewOrAppealDecisionLink()
+
+      AppealGuidancePage.assertPageIsDisplayed()
+      AppealGuidancePage.assertPageHeading()
+
+
+
+
+
+
+
+
+
+
+
